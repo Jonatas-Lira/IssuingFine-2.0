@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: timescaledb-service
+  namespace: smt
+spec:
+  ports:
+    - port: 5432
+  selector:
+    app: timescaledb
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: timescaledb
+  namespace: smt
+spec:
+  serviceName: "timescaledb-service"
+  replicas: 1
+  selector:
+    matchLabels:
+      app: timescaledb
+  template:
+    metadata:
+      labels:
+        app: timescaledb
+    spec:
+      containers:
+        - name: timescaledb
+          image: timescale/timescaledb:latest-pg15
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: "smtdb"
+            - name: POSTGRES_USER
+              value: "smt"
+            - name: POSTGRES_PASSWORD
+              value: "smt"
+          volumeMounts:
+            - name: timescale-init
+              mountPath: /docker-entrypoint-initdb.d/init.sql
+              subPath: init-timescale.sql 
+      volumes:
+        - name: timescale-init
+          configMap:
+            name: timescale-init-script

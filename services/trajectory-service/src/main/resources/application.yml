@@ -1,0 +1,56 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: trajectory-service
+
+  datasource:
+    url: ${POSTGRES_URL:jdbc:postgresql://localhost:5432/smtdb}
+    username: ${POSTGRES_USER:smt}
+    password: ${POSTGRES_PASSWORD:smt}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: public
+
+  data:
+    redis:
+      host: redis
+      port: 6379
+
+  cache:
+    redis:
+      time-to-live: 10s  
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: trajectory-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.smt.common.events"
+    listener:
+      ack-mode: batch          
+      auto-offset-reset: earliest
+
+  graphql:
+    graphiql:
+      enabled: true  
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics: 
+    tags:
+      application: ${spring.application.name}

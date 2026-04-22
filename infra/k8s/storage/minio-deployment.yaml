@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: minio
+  namespace: smt
+spec:
+  ports:
+    - port: 4566
+  selector:
+    app: minio
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: minio
+  namespace: smt
+spec:
+  selector:
+    matchLabels:
+      app: minio
+  template:
+    metadata:
+      labels:
+        app: minio
+    spec:
+      containers:
+        - name: minio
+          image: minio/minio:3.0.0
+          env:
+            - name: SERVICES
+              value: "s3"

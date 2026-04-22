@@ -1,0 +1,81 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+         issuer-uri: ${JWT_ISSUER_URI:http://localhost:9000}
+
+  data:
+    redis:
+      host: redis
+      port: 6379
+
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+      default-filters:
+        - name: RequestRateLimiter
+          args:
+            redis-rate-limiter.replenishRate: 100
+            redis-rate-limiter.burstCapacity: 200
+      routes:
+        - id: trajectory-service
+          uri: ${TRAJECTORY_SERVICE_URL:http://trajectory-service:8081}
+          predicates:
+            - Path=/api/trajectory/**
+          filters:
+            - StripPrefix=2
+
+        - id: alert-service
+          uri: ${ALERT_SERVICE_URL:http://alert-service:8082}
+          predicates:
+            - Path=/api/alerts/**
+          filters:
+            - StripPrefix=1
+
+        - id: reporting-service
+          uri: ${REPORTING_SERVICE_URL:http://reporting-service:8083}
+          predicates:
+            - Path=/api/reports/**
+          filters:
+            - StripPrefix=1
+
+        - id: ingestion-service
+          uri: ${INGESTION_SERVICE_URL:http://ingestion-service:8084}
+          predicates:
+            - Path=/api/public/detections/**
+          filters:
+            - StripPrefix=2
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 10
+                redis-rate-limiter.burstCapacity: 20
+                key-resolver: "#{@userKeyResolver}" 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  metrics: 
+    tags:
+      application: ${spring.application.name}
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG

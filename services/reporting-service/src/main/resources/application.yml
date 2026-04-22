@@ -1,0 +1,31 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: reporting-service
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://timescaledb-service:5432/smtdb}
+    username: ${SPRING_DATASOURCE_USERNAME:smt}
+    password: ${SPRING_DATASOURCE_PASSWORD:smt}
+
+  batch:
+    job:
+      enabled: false   
+    jdbc:
+      initialize-schema: always
+
+aws:
+  region: ${AWS_REGION:us-east-1}
+  s3:
+    bucket: ${S3_BUCKET:smt-reports}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics: 
+    tags:
+      application: ${spring.application.name}

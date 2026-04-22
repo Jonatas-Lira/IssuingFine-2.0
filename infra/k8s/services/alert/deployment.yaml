@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: alert-service
+  namespace: smt
+spec:
+  ports:
+    - port: 8082
+  selector:
+    app: alert-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alert-service
+  namespace: smt
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: alert-service
+  template:
+    metadata:
+      labels:
+        app: alert-service
+    spec:
+      containers:
+        - name: alert-service
+          image: smt-alert:latest
+          imagePullPolicy: Never
+          env:
+            - name: POSTGRES_URL
+              value: "jdbc:postgresql://postgres-service:5432/alert_db"
+            - name: POSTGRES_USER
+              value: "alert_user"
+            - name: POSTGRES_PASSWORD
+              value: "alert_pass"
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "kafka-service.smt.svc.cluster.local:9092"
+            - name: MAIL_HOST
+              value: "smtp.mailtrap.io" 
+            - name: MAIL_USERNAME
+              value: "seu-usuario-aqui"
+            - name: MAIL_PASSWORD
+              value: "sua-senha-aqui"

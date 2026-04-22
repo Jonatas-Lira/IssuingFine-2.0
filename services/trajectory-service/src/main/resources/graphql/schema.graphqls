@@ -1,0 +1,17 @@
+type Query {
+    trajectoryByPlate(licensePlate: String!): [VehiclePassage]
+    trajectoryByPlateAndPeriod(licensePlate: String!, from: String!, to: String!): [VehiclePassage]
+    passagesByLocation(locationId: String!, from: String!, to: String!): [VehiclePassage]
+    distinctPlatesByLocation(locationId: String!, from: String!, to: String!): [String]
+}
+
+type VehiclePassage {
+    id: ID
+    licensePlate: String
+    locationId: String
+    cameraId: String
+    speedKmh: Float
+    detectedAt: String
+    latitude: Float
+    longitude: Float
+}

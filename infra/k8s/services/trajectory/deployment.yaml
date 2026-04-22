@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: trajectory-service
+  namespace: smt
+spec:
+  type: ClusterIP 
+  ports:
+    - port: 8081
+      targetPort: 8081
+  selector:
+    app: trajectory-service
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trajectory-service
+  namespace: smt
+spec:
+  replicas: 2 
+  selector:
+    matchLabels:
+      app: trajectory-service
+  template:
+    metadata:
+      labels:
+        app: trajectory-service
+    spec:
+      containers:
+        - name: trajectory-service
+          image: smt-trajectory:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8081
+          env:
+            - name: POSTGRES_URL
+              value: "jdbc:postgresql://postgres-service.smt.svc.cluster.local:5432/trajectory_db" 
+            - name: POSTGRES_USER
+              value: "trajectory_user" 
+            - name: POSTGRES_PASSWORD
+              value: "traj_pass" 
+            - name: REDIS_HOST
+              value: "redis-service"
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: "kafka-service.smt.svc.cluster.local:9092"
